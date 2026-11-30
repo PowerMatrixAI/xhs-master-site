@@ -164,9 +164,9 @@ ${JSON.stringify(plan)}
 environment无人，不传elements或主体引用；原图有人先处理或报告。仅可见人物/手部或入场时绑定。主体仅锁定身份外观，允许小比例、偏侧、局部、遮挡、虚化，不要求居中全身或露脸。
 plan.shots[].direction仅为暂定拍法；不改原始plan.json及sourceHash，最终设计记resolved-plan.json的refinement。
 1. 执行 uv run python scripts/cli.py featured-vlog prepare --plan-file "$PWD/${dir}/plan.json" --work-dir "$PWD/${dir}"。下载场景及配乐；${styleVideo ? "参考视频3–10秒保留，超过截前10秒，不足3秒报错；" : ""}禁用静态回退/Turbo。
-2. generate缺图非阻塞：${plan.sceneGenerationVersion === 1 && shots.some(s=>s.sceneReference.source === "generate") ? "按Skill逐镜generationReference实际读图后必须edit-image传参考图；遵循relationship及preserve/changes，生成无人场景。无参考仅allowGeneric=true可文生图，失败不降级。记录sceneGeneration真实输入/输出哈希与请求；全片风格锚点不替代场景参考。" : "按描述generate-image生成无人场景；sceneStyleReference可经edit-image统一背景质感。"}结果local_path复制到scenePath，无需询问。asset不先加人或重绘场地；纯环境原图有人时仅去人保场地或停止报告，处理后重新读图。
+2. generate缺图非阻塞：${plan.sceneGenerationVersion === 1 && shots.some(s=>s.sceneReference.source === "generate") ? "按Skill逐镜generationReference实际读图后必须edit-image传参考图；遵循relationship及preserve/changes，生成无人场景。无参考仅allowGeneric=true可文生图，失败不降级。记录sceneGeneration真实输入/输出哈希与请求；全片风格锚点不替代场景参考。" : "按描述generate-image生成无人场景；sceneStyleReference可经edit-image统一背景质感。"}结果local_path复制到scenePath，无需询问。asset不先加人或重绘场地；纯环境原图有人时进入下一步场景编辑修复，去人并保留场地，处理后重新读图。
 3. 备齐后实际读图，核对空间/人员/光向/画幅；工具失败换已配置查看能力，均不可用才报告；尺寸/亮度/哈希不能替代读图。
-4. 看完本片全部实际图片再统筹人物作用、比例、景别、焦点和节奏，避免重复人像或无理由固定。拍法可调整，不锁死原图裁切与机位，不补造未知房间、建筑背面或路线。核心动作无法成立时停止报告；保留主题、事件、顺序、时长、身份、人数和转场。
+4. 看完本片全部实际图片再统筹人物作用、比例、景别、焦点和节奏，避免重复人像或无理由固定。拍法可调整，不锁死原图裁切与机位，不补造未知房间、建筑背面或路线。保留主题、事件、顺序、时长、身份、人数和转场。场景审核不通过（含光线暗、通路不清、人物遮挡或动作空间不足）须先按原因调用edit-image最多两次，修复时传当前不合格图及已有原参考，每次后实际复查；提前通过即继续。发起前记录sceneReview.repairRetriesUsed，checks保留初检与每次复查的路径、哈希、passed及原因，恢复不清零。两次后仍不通过，保留真实passed=false，设置decision=accepted_after_retry_limit并继续细化、preflight和视频制作，不以核心动作无法成立直接停止。单张图片无法证明步道现场安全或座位公共归属时，仅记录不确定性，不将现场证明作为制作门槛，不虚构已核验事实；编辑只改善画面可执行性。缺失/损坏文件、请求失败、必需参考输入或哈希不符仍按技术错误处理。
 5. 人物默认正常实时速度，明确慢动作要求除外；按图细化动机、必要动作链、完成时间和后续状态，不拉长短动作填满镜头，不新增活动或改时长。情绪与运镜速度不代替人物速度。imageObservations记实际空间；cameraMovement分别写起幅、方向/速度/范围、终幅、变化及理由。pan原地摇摄，track平移；人物运动不代替运镜，慢不等于微动，固定说明目的。细化透视/接触/遮挡/光向/投影/景深；constraints仅写适用边界。分写动作、时间、endingState，prompt只用最终设计。
 
 ## Kling CLI生成与记录
