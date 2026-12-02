@@ -1635,8 +1635,15 @@ export function XhsMasterApp() {
   const [currentUser, setCurrentUser] = useState<LoginResponse | null>(null);
   const [navigationReady, setNavigationReady] = useState(false);
   useEffect(() => {
-    const saved = localStorage.getItem("xhs-active-page");
+    const url = new URL(window.location.href);
+    const returnToMembership = url.searchParams.get("tab") === "membership";
+    const saved = returnToMembership ? "membership" : localStorage.getItem("xhs-active-page");
     if (tabs.some(([id]) => id === saved)) setActiveTab(saved as (typeof tabs)[number][0]);
+    if (returnToMembership) {
+      localStorage.setItem("xhs-active-page", "membership");
+      url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
     setNavigationReady(true);
   }, []);
   useEffect(() => { if (navigationReady) localStorage.setItem("xhs-active-page", activeTab); }, [activeTab, navigationReady]);

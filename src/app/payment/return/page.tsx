@@ -48,7 +48,7 @@ function PaymentResult() {
   }, [attempt]);
   return <main className="mx-auto min-h-screen max-w-2xl px-4 py-12">
     <div className="panel"><h1 className="text-2xl font-semibold">{paid ? "充值成功" : "支付结果"}</h1><p role="status" className="mt-4 text-base leading-7 text-ink/75">{message}</p>
-      <div className="mt-6 flex flex-wrap gap-3"><Link href="/membership" className="primary-button">查看会员权益</Link><Link href="/" className="secondary-button">返回控制台</Link>{!paid && <button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>重新查询</button>}</div>
+      <div className="mt-6 flex flex-wrap gap-3"><Link href="/?tab=membership" className="primary-button">返回会员中心</Link>{!paid && <button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>重新查询</button>}</div>
     </div>
   </main>;
 }
