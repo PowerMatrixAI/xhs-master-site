@@ -20,7 +20,7 @@ const base=process.env.MEDIA_TEST_URL || 'http://localhost:3000';
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try {
   const context=await browser.newContext();
-  await context.addInitScript(user=>{localStorage.setItem('xhs_token',user.signature);localStorage.setItem('xhs_user',JSON.stringify(user));},{...user});
+  await context.addInitScript(user=>{localStorage.setItem('xhs_token',user.signature);localStorage.setItem('xhs_user',JSON.stringify(user));localStorage.setItem('xhs-active-page','productionVideos');},{...user});
   const page=await context.newPage();
   const works=[], requests=[], errors=[], jobs=[];
   const results = new Map();

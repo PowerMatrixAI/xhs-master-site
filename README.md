@@ -92,13 +92,15 @@ npm run build
 npm run start
 ```
 
+开发服务的编译缓存保存在 `.next-dev`，生产构建和 `start` 使用 `.next`。两者使用独立目录，Docker 打包继续读取 `.next/standalone` 和 `.next/static`。
+
 ## 内容目录
 
 - 账号配置：`profiles/<账号名>/AGENTS.md`
 - 素材目录：`assets/<账号名>/`
 - 素材 manifest：`assets/<账号名>/manifest.md`
 
-`.env`、`.next`、`node_modules` 默认不提交。
+`.env`、`.next`、`.next-dev`、`node_modules` 默认不提交。
 
 ## 素材上传流程
 

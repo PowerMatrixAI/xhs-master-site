@@ -1621,7 +1621,7 @@ export function XhsMasterApp() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [productionFocusId, setProductionFocusId] = useState<number>();
-  const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>("productionVideos");
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number][0]>("accounts");
   const [mediaFocusId, setMediaFocusId] = useState<string>();
   const mediaSubmitting = useRef(false);
   const mediaPendingRequests = useRef(new Map<string, { requestId: string; input: MediaGenerationInput }>());

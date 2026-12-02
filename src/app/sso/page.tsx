@@ -31,6 +31,7 @@ export default function SSOPage() {
       const result = await response.json() as ApiResponse<LoginResponse>;
       if (!result.status) throw new Error(result.message || "登录凭证已失效");
       setAuth(result.data);
+      localStorage.setItem("xhs-active-page", "accounts");
       window.location.replace("/");
     }
 
