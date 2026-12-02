@@ -3,7 +3,7 @@ import { authRequest } from "@/lib/api";
 export type Membership = { active: boolean; expiresAt: string | null; remainingVideoSeconds: number };
 export type RechargeGoods = { goodsId: number; name: string; type: "MEMBERSHIP" | "VIDEO"; price: number; months: number; videoSeconds: number; sort: number };
 export type RechargeOrder = { orderNo: string; status: number; goodsName: string; amountCents: number; months: number; videoSeconds: number; payType: "ALIPAY" | "WECHATPAY" };
-export type Payment = { orderNo: string; order: RechargeOrder; qrCodeContent: string; returnUrl: string; expiresAt: string };
+export type Payment = { orderNo: string; order: RechargeOrder; payUrl: string; returnUrl: string; expiresAt: string };
 
 export async function fetchMembership(signal?: AbortSignal) {
   const result = await authRequest<Membership>("/billing/v1/membership", { signal });
@@ -17,7 +17,7 @@ export async function fetchRechargeGoods(signal?: AbortSignal) {
 }
 export async function createRechargeOrder(goodsId: number) {
   const result = await authRequest<Payment>("/billing/v1/orders", { method: "POST", body: {
-    goodsId, payType: "ALIPAY", returnUrl: new URL("/membership", window.location.origin).href
+    goodsId, payType: "ALIPAY", returnUrl: new URL("/payment/return", window.location.origin).href
   } });
   if (!result.status) throw new Error(result.message || "创建充值订单失败");
   return result.data;

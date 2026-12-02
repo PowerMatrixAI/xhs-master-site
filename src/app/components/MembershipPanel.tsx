@@ -1,62 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, CircleCheck, CreditCard, Film, LoaderCircle, RefreshCw, X } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
-import { createRechargeOrder, fetchMembership, fetchRechargeGoods, fetchRechargeOrder, type Membership, type Payment, type RechargeGoods } from "@/lib/billing";
+import { CalendarDays, CircleCheck, CreditCard, Film, LoaderCircle, RefreshCw } from "lucide-react";
+import { createRechargeOrder, fetchMembership, fetchRechargeGoods, type Membership, type RechargeGoods } from "@/lib/billing";
 
 function price(cents: number) {
   return (cents / 100).toLocaleString("zh-CN", { maximumFractionDigits: 2 });
-}
-
-function PaymentDialog({ payment, onClose }: { payment: Payment; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [message, setMessage] = useState("请用支付宝扫一扫，付款后自动确认。");
-  const [closed, setClosed] = useState(false);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      try {
-        const order = await fetchRechargeOrder(payment.orderNo, controller.signal);
-        if (controller.signal.aborted) return;
-        if (order.status === 1) {
-          setMessage("充值成功，正在刷新会员信息…");
-          window.location.assign(payment.returnUrl);
-          return;
-        }
-        if (order.status === 2) {
-          setClosed(true);
-          setMessage("订单已关闭，请重新下单。");
-          return;
-        }
-        setMessage("等待付款确认，请用支付宝扫描二维码。");
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setMessage(error instanceof Error ? error.message : "查询失败，正在重试…");
-      }
-      if (Date.now() >= new Date(payment.expiresAt).getTime()) {
-        setClosed(true);
-        setMessage("二维码已过期，请重新下单。已付款的订单会在支付通知后到账。");
-        return;
-      }
-      timer = setTimeout(poll, 2000);
-    }
-    void poll();
-    return () => { controller.abort(); clearTimeout(timer); };
-  }, [payment]);
-  return <dialog ref={dialogRef} onCancel={onClose} aria-labelledby="payment-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-teal/20 bg-white p-6 text-ink shadow-panel backdrop:bg-ink/40">
-    <div className="flex items-center justify-between gap-4"><h3 id="payment-title" className="text-lg font-semibold">支付宝扫码付款</h3><button type="button" className="icon-button" onClick={onClose} aria-label="关闭付款二维码"><X size={20} /></button></div>
-    <div className="mt-5 text-center"><p className="font-medium">{payment.order.goodsName}</p><p className="mt-2 text-sm text-ink/65">{payment.order.months > 0 ? `会员 ${payment.order.months} 个月 · ` : ""}视频额度 {payment.order.videoSeconds} 秒</p><p className="mt-4 text-3xl font-semibold text-teal">¥{price(payment.order.amountCents)}</p>
-      {!closed && <QRCodeSVG className="mx-auto mt-4 max-w-full" value={payment.qrCodeContent} size={240} marginSize={4} title="支付宝付款二维码" />}
-      <p role="status" className="mt-4 text-sm leading-6">{message}</p><p className="mt-3 break-all text-xs text-ink/50">订单号：{payment.orderNo}</p>
-    </div>
-  </dialog>;
 }
 
 export function MembershipPanel() {
@@ -67,7 +16,6 @@ export function MembershipPanel() {
   const [error, setError] = useState("");
   const [buying, setBuying] = useState<number>();
   const busy = useRef(false);
-  const [payment, setPayment] = useState<Payment>();
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -83,7 +31,11 @@ export function MembershipPanel() {
     busy.current = true;
     setBuying(item.goodsId);
     setError("");
-    try { setPayment(await createRechargeOrder(item.goodsId)); }
+    try {
+      const payment = await createRechargeOrder(item.goodsId);
+      sessionStorage.setItem("xhs_pending_order", payment.orderNo);
+      window.location.assign(payment.payUrl);
+    }
     catch (error) { setError(error instanceof Error ? error.message : "创建充值订单失败"); }
     finally { busy.current = false; setBuying(undefined); }
   }
@@ -97,7 +49,7 @@ export function MembershipPanel() {
     </article>)}</div>;
   }
   return <div className="space-y-5">
-    <div className="panel flex flex-wrap items-center justify-between gap-4"><div><h2 className="section-title">会员中心</h2><p className="mt-2 text-sm text-ink/60">查看会员权益与视频额度，选择套餐后使用支付宝扫码充值。</p></div><button type="button" className="secondary-button" disabled={loading || buying !== undefined} onClick={() => setAttempt(value => value + 1)}><RefreshCw size={16} className={loading ? "animate-spin" : ""} />刷新权益</button></div>
+    <div className="panel flex flex-wrap items-center justify-between gap-4"><div><h2 className="section-title">会员中心</h2><p className="mt-2 text-sm text-ink/60">查看会员权益与视频额度，选择套餐后前往支付宝收银台付款。</p></div><button type="button" className="secondary-button" disabled={loading || buying !== undefined} onClick={() => setAttempt(value => value + 1)}><RefreshCw size={16} className={loading ? "animate-spin" : ""} />刷新权益</button></div>
     {error && <div className="panel text-sm text-coral" role="alert">{error}</div>}
     {loading ? <div className="panel flex items-center gap-2 text-sm text-ink/60"><LoaderCircle size={18} className="animate-spin" />正在读取会员信息…</div> : membership && <>
       <div className="grid gap-4 md:grid-cols-3"><div className="panel"><div className="flex items-center gap-2 text-sm text-ink/60"><CreditCard size={18} />会员状态</div><p className="mt-4 flex items-center gap-2 text-xl font-semibold">{membership.active && <CircleCheck size={20} className="text-teal" />}{membership.active ? "会员有效" : membership.expiresAt ? "会员已到期" : "尚未开通"}</p></div>
@@ -106,6 +58,5 @@ export function MembershipPanel() {
       <div className="panel"><h3 className="section-title">充值会员</h3><p className="mb-5 mt-2 text-sm text-ink/60">有效期内续费顺延会员期限；充值所含视频时长会先抵扣欠额。</p>{products("MEMBERSHIP")}</div>
       <div className="panel"><h3 className="section-title">充值视频包</h3><p className="mb-5 mt-2 text-sm text-ink/60">{membership.active ? "按最终成片时长扣除额度，不足 1 秒按 1 秒计。余额小于等于 0 时需充值后再制作。" : "请先开通有效会员，再充值视频包。"}</p>{products("VIDEO")}</div>
     </>}
-    {payment && <PaymentDialog payment={payment} onClose={() => setPayment(undefined)} />}
   </div>;
 }
