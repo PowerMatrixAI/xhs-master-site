@@ -24,6 +24,7 @@ async function main(){
     const context=await browser.newContext({viewport:{width:1440,height:1000}});
     await context.addInitScript(({user})=>{
       localStorage.setItem('xhs_token',user.signature);localStorage.setItem('xhs_user',JSON.stringify(user));
+      localStorage.setItem('xhs-active-page','productionVideos');
       // Reproduce browsers/HTTP origins without the secure-context randomUUID API.
       Object.defineProperty(globalThis.crypto,'randomUUID',{value:undefined,configurable:true});
     }, {user});

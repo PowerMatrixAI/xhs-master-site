@@ -503,10 +503,10 @@ export async function login(email: string, password: string): Promise<LoginRespo
 export async function register(
   email: string,
   name: string,
-  password: string, betaCode: string): Promise<LoginResponse> {
+  password: string): Promise<LoginResponse> {
   const res = await publicRequest<LoginResponse>("/login/v1/register", { email, channel: "xhs",
     name,
-    password, betaCode
+    password
   });
   if (!res.status) {
     throw new Error(res.message || "注册失败");
