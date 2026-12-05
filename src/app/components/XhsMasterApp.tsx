@@ -10,6 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { MediaTasksPanel } from "@/app/components/MediaTasksPanel";
 import { submitMediaGeneration, type MediaGenerationInput } from "@/lib/mediaTasks";
+import { requireVideoCreation } from "@/lib/billing";
 import { createXhsRequestId } from "@/lib/xhs-signature";
 import {
   Activity,
@@ -2824,6 +2825,7 @@ export function XhsMasterApp() {
     if (manageLoading) setLoading(true);
     setLoadingAction(controls.loadingAction || "generateVideoPrompt");
     try {
+      await requireVideoCreation();
       const endpoint = `/api/note-tasks/${task.id}/video-prompt`;
       const requestBase = {
         account: selected,

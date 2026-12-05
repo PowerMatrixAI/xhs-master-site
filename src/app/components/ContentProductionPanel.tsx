@@ -10,6 +10,7 @@ import { type VlogCharacterSelection } from "@/lib/vlogCharacters";
 import { runVlogProduction, productionScope, productionScript, VlogTaskLostError, VlogStageFailedError, type ProductionOptions, type ProductionContext, type VlogTaskResult } from "@/lib/vlogProduction";
 import { readVlogProduction, writeVlogProduction } from "@/lib/vlogProductionStore";
 import { submitMediaGeneration } from "@/lib/mediaTasks";
+import { requireVideoCreation } from "@/lib/billing";
 import { VlogProductionPanel } from "./VlogProductionPanel";
 import { VideoBalance } from "./VideoBalance";
 import { VlogPhotographyOverview } from "./VlogPhotographyOverview";
@@ -140,6 +141,7 @@ export function ContentProductionPanel({ account, focusId, onSubmitted, onAccoun
     setVideoProgress("正在检查制作资源…");
     if (inputsChanged) throw new Error("模板或补充要求已变化，请先重新生成并确认脚本。");
     if (!current.current?.confirmed || !current.current.script) throw new Error("请先确认脚本。");
+    await requireVideoCreation();
     const source = current.current;
     const draft = await runVlogProduction({
       key: scope, taskId: source.id, source: source.script!, ...source.settings, choice: source.settings.character,

@@ -44,6 +44,7 @@ async function main(){
       if(url.pathname.startsWith('/client/')){
         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}});
         if(url.pathname.endsWith('/login/v1/autoLogin'))return json(user);
+        if(url.pathname.endsWith('/billing/v1/membership'))return json({active:true,expiresAt:'2099-01-01T00:00:00Z',remainingVideoSeconds:120});
         if(url.pathname.endsWith('/account/v1/list'))return json({accounts:[{id:1,name:account.name}]});
         if(url.pathname.endsWith('/account/v1/detail'))return json(account);
         if(url.pathname.endsWith('/account/v1/saveNoteTask')){

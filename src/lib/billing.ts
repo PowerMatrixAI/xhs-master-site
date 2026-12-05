@@ -10,6 +10,11 @@ export async function fetchMembership(signal?: AbortSignal) {
   if (!result.status) throw new Error(result.message || "读取会员信息失败");
   return result.data;
 }
+export async function requireVideoCreation() {
+  const membership = await fetchMembership();
+  if (!membership.active) throw new Error("会员未开通或已到期，请先充值会员");
+  if (membership.remainingVideoSeconds <= 0) throw new Error("视频制作时长已用完，请先充值视频包");
+}
 export async function fetchRechargeGoods(signal?: AbortSignal) {
   const result = await authRequest<RechargeGoods[]>("/billing/v1/goods", { signal });
   if (!result.status) throw new Error(result.message || "读取充值套餐失败");
